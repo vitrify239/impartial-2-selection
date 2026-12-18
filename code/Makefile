@@ -1,6 +1,6 @@
 CC ?= gcc
 CFLAGS ?= -O3 -march=native
-PROGS = enum bprobs bprobsn evalb evaln evalT evalc anneal mc gs
+PROGS = enum bprobs bprobsn evalb evaln evalT evalc anneal mc gs lbsweep
 
 all: $(PROGS)
 

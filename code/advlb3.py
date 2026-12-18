@@ -1,3 +1,5 @@
+# Right-hand side of Conjecture B (docs/proofs.md 4.1): min over fixed outsider values z of E[LB*].
+# Conjecture B is FALSE (see conjB_check.py), so ">=3/4" below proves nothing about bidir.
 import itertools, sys
 from fractions import Fraction
 from advlb import configs
@@ -38,4 +40,4 @@ for D1 in range(1,7):
                 for zR in range(D2+1):
                     v=sum(p*lbval(D1,D2,Lx,Ly,zL,zR) for (Lx,Ly),p in P.items())/(D1+D2)
                     if worst is None or v<worst[0]: worst=(v,c,zL,zR)
-        print(D1,D2,round(float(worst[0]),4),worst[1:],'OK' if worst[0]>=Fraction(3,4) else 'FAIL',flush=True)
+        print(D1,D2,round(float(worst[0]),4),worst[1:],'>=3/4' if worst[0]>=Fraction(3,4) else '<3/4',flush=True)

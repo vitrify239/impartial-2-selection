@@ -34,10 +34,12 @@ Run everything from `code/`. Run `make` first to build the C tools. Generated fi
 | `load.py` | (module) | Loads `rows{N}c.bin`, maps views, and attaches bidir probabilities. |
 | `ipatch.py` | `python3 ipatch.py N` | Smallest change, in L1 distance, to bidir that reaches $3/4$. Grows the set of patched views until feasible. Writes `patched{N}.npy`. |
 | `ipatchn.py`, `wpatch.py` | `python3 wpatch.py N null 6` | The same on bidir‑null, or with a penalty on large views. |
-| `verify.py` | `python3 verify.py N file.npy` | **Exact verification** of a view‑based mechanism. Rationalizes it and checks the budget and the $3/4$ ratio in integer arithmetic. |
+| `verify.py` | `python3 verify.py N file.npy` | Exact check of a *transformed* floating‑point mechanism. It sets every in‑degree‑0 view to 0, replaces every entry within $10^{-9}$ of bidir's value by bidir's exact value, rationalizes the rest with `limit_denominator(20000)`, and checks the budget and the $3/4$ ratio in integer arithmetic. It does not check the stored floats themselves. |
+| `verify_x720.py` | `python3 verify_x720.py N file.npy` | **Exact verification of stored integers.** The file holds $k_v$ with $p_v=k_v/N!$. No rounding or substitution. Checks $0\le k_v\le N!$, the budget and the $3/4$ ratio in integer arithmetic, and counts the views where it differs from bidir. |
 | `ver913.py` | `python3 ver913.py` | Exact check of the $9/13$ mixture for $N=5,6$. |
 | `mix.py` | `python3 mix.py` | Best mixture $\lambda\cdot$bidir $+(1-\lambda)M$, for $N\le 5$. |
-| `m2.py`, `m2mip.py` | `python3 m2mip.py N [lambda]` | Smallest completing mechanism $M$ (LP), and the search for a deterministic $M$ (MIP, infeasible). |
+| `m2.py`, `m2mip.py` | `python3 m2mip.py N [lambda]` | Smallest completing mechanism $M$ (LP), and the search for a deterministic $M$ (MIP, floating point). At $\lambda=3/4$, the only value that can work, it is feasible at $N=3$ (four views) and infeasible at $N=4,5$. |
+| `minpatch.py` | `python3 minpatch.py N` | Fewest changed views (in‑degree $>0$) that patch bidir to $3/4$, for $N\le 5$. MIP (floating point), then an exact check of the patch found. Gives 3, 5, 7. |
 | `patch.py` | `python3 patch.py N` | L1 patch over all views, for $N\le 5$. |
 
 ## Barriers and local bounds
@@ -47,9 +49,14 @@ Run everything from `code/`. Run `make` first to build the C tools. Generated fi
 | `feat.py` | `python3 feat.py` | Optimum for mechanisms that see only in‑degrees: full profile, top 2, or top 1. |
 | `feat2.py` | `python3 feat2.py degvote …` | The same, plus which agents voted for me. |
 | `degcert.py` | `python3 degcert.py` | Dual certificate for the $2/3$ barrier: the 2‑star and the 3‑cycle. |
-| `advlb.py`, `advlb2.py` | `python3 advlb2.py` | Worst‑case local stealer bound (Theorem 4). |
-| `advlb3.py` | `python3 advlb3.py` | Tighter bound with independent stealers (Conjecture B). |
+| `advlb.py`, `advlb2.py` | `python3 advlb2.py` | Worst‑case local stealer bound (Theorem 4), by brute force over orders. |
+| `advlb4.py` | `python3 advlb4.py [DMAX]`, `python3 advlb4.py check` | The same bound, exactly, from the law of $(L_x,L_y)$; gives $t(D_2)$ for $D_2\le$ `DMAX`. `check` compares with `advlb.py`. |
+| `advlb3.py` | `python3 advlb3.py` | Right‑hand side of Conjecture B: the $LB^*$ bound with fixed (independent) stealer values. Conjecture B is false, so these values prove nothing about bidir. |
+| `conjB_check.py` | `python3 conjB_check.py [N]`, `python3 conjB_check.py edges` | Exhaustive check of Conjecture B for $n\le N$. Lists all 9 counterexamples at $n=5$, and the graphs where $\mathbb E[LB^*]<3/4$. `edges` checks that none has $\le 4$ arcs. |
+| `lbsweep.c` → `lbsweep` | `nauty-geng -q N \| nauty-directg -q -T \| ./lbsweep [list]` | Exact $\mathbb E[LB^*]$ and bidir ratio for every class, by $(D_1,D_2)$. |
+| `padcheck.py` | `python3 padcheck.py` | Exact check that padding never changes bidir's value (Lemma 1). |
+| `degvote4.py` | `python3 degvote4.py` | An exact $637/900$‑optimal mechanism at $n=4$ that sees in‑degrees and who voted for whom. |
 
 ## Data
 
-`data/patched_mechanism_n6.npy` holds the view probabilities of the certified $3/4$‑optimal mechanism for $n=6$. Entries are indexed by canonical view id: run `python3 viewtab.py 6` to regenerate the id map.
+`data/patched_mechanism_n6_x720.npy` holds the certified $3/4$‑optimal mechanism for $n=6$ as integers $k_v$ (int16), with $p_v=k_v/720$. Check it with `verify_x720.py 6`. `data/patched_mechanism_n6.npy` is the same mechanism as float64. 330 of its entries are not the double nearest to $k_v/720$, though all are within $2\times10^{-15}$ of it. Both are indexed by canonical view id; run `python3 viewtab.py 6` to regenerate the id map. Compared with bidir, the mechanism sets the 302 in‑degree‑0 views where bidir is positive to 0 and changes 41 other views: 343 views in all.

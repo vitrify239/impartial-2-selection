@@ -2,7 +2,8 @@
 # Reproduce the main results. Run from this directory.
 #   ./reproduce.sh small   # n = 3..5: optima, bidir check, degree-only barrier  (~1 min)
 #   ./reproduce.sh n6      # n = 6: enumeration, bidir check, exact 3/4 and 9/13 certificates (~15 min)
-#   ./reproduce.sh local   # local lower bounds for Conjecture A (~10 min)
+#   ./reproduce.sh local   # local bounds: Theorem 4 (LB) and the refuted Conjecture B's right-hand side (~10 min)
+#   ./reproduce.sh errata  # checks behind docs/errata.md (~10 min; needs nauty)
 set -euo pipefail
 make -s
 case "${1:-small}" in
@@ -30,15 +31,40 @@ case "${1:-small}" in
     ./bprobs 6 0 > bc6.bin
     python3 ipatch.py 6 > ipatch6.log && head -n 4 ipatch6.log
     python3 verify.py 6 patched6.npy
-    echo "== verify the shipped certificate too"
-    python3 verify.py 6 ../data/patched_mechanism_n6.npy
+    echo "== verify the shipped certificate too (integers, checked as stored)"
+    python3 verify_x720.py 6 ../data/patched_mechanism_n6_x720.npy
+    echo "== E[LB*] on every 6-vertex class (needs nauty)"
+    nauty-geng -q 6 | nauty-directg -q -T | ./lbsweep list
     echo "== the 9/13 mixture, exactly, on n=5,6"
     ./enum 5 2>/dev/null; python3 viewtab.py 5 >/dev/null; ./bprobs 5 0 > bc5.bin
     python3 ver913.py
     ;;
   local)
+    echo "== Theorem 4: worst E[LB]/(D1+D2); OK means Conjecture A holds for that pair"
     python3 advlb2.py
+    python3 advlb4.py check
+    python3 advlb4.py 12
+    echo "== right-hand side of Conjecture B (FALSE; these values prove nothing about bidir)"
     python3 advlb3.py
     ;;
-  *) echo "usage: $0 {small|n6|local}"; exit 1;;
+  errata)
+    echo "== E1: Conjecture B counterexamples (n <= 5) and edge-minimality"
+    python3 conjB_check.py 5
+    python3 conjB_check.py edges
+    echo "== E1: E[LB*] on every 5-vertex class"
+    nauty-geng -q 5 | nauty-directg -q -T | ./lbsweep list
+    echo "== E2: fewest changed views for n = 3, 4, 5"
+    for n in 3 4 5; do python3 minpatch.py $n | head -n 3; done
+    echo "== E3: deterministic completing M at lambda = 3/4 (feasible at n=3, not at n=4)"
+    python3 m2mip.py 3 0.75; python3 m2mip.py 4 0.75
+    echo "== E4: in-degrees plus who voted for whom beats 2/3 at n=4"
+    python3 degvote4.py
+    echo "== E5: Theorem 4 range"
+    python3 advlb4.py check; python3 advlb4.py 12 | grep proves
+    echo "== E7: padding never changes bidir's value"
+    python3 padcheck.py
+    echo "== E9: in-degree-only optima (up to 2 / exactly 2)"
+    python3 feat.py | grep full
+    ;;
+  *) echo "usage: $0 {small|n6|local|errata}"; exit 1;;
 esac

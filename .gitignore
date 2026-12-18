@@ -15,4 +15,5 @@ code/evalc
 code/anneal
 code/mc
 code/gs
+code/lbsweep
 __pycache__/
