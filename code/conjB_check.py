@@ -12,6 +12,9 @@ no argument of the form E[V] >= E[LB*] >= 3/4 (D1+D2) can work.
 As a sanity check it asserts V >= LB* on every order, where V is bidir's selected in-degree.
 
 Usage: python3 conjB_check.py [N]       (needs nauty-geng and nauty-directg; N=5 takes ~30 s)
+       python3 conjB_check.py indep [N] Proposition 8: Conjecture B holds for every valid pair (x, y) such that
+                                        (a) every in-neighbour of x or y has in-degree 0 and (b) no agent of
+                                        A = {x, y} + N(x) + N(y) votes for an agent outside A. Checked for n <= N.
        python3 conjB_check.py edges     no counterexample has <= 4 arcs, on any number of vertices.
                                         Both sides are unchanged by isolated agents, and <= 4 arcs
                                         touch <= 8 agents, so graphs on 6..8 vertices with no
@@ -102,7 +105,26 @@ def edges():
         print(f"{h} agents, no isolated agent, <= 4 arcs: {cnt} classes, Conjecture B fails on {bad}")
 
 
+def indep(N):
+    for n in range(3, N + 1):
+        perms = list(itertools.permutations(range(n)))
+        tested = bad = 0
+        for E in classes(n):
+            a = analyse(n, E, perms)
+            if a is None:
+                continue
+            inn = {v: {u for u, w in E if w == v} for v in range(n)}
+            for x, y, l, r in a[2]:
+                A = {x, y} | inn[x] | inn[y]
+                if all(not inn[v] for v in A - {x, y}) and all(not (u in A and w not in A) for u, w in E):
+                    tested += 1
+                    bad += l < r
+        print(f"n={n}: valid pairs meeting (a) and (b): {tested}; Conjecture B fails on {bad}")
+
+
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == 'indep':
+        return indep(int(sys.argv[2]) if len(sys.argv) > 2 else 5)
     if len(sys.argv) > 1 and sys.argv[1] == 'edges':
         return edges()
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 5

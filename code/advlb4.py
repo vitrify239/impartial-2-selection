@@ -12,6 +12,8 @@ counts per gap follow a multivariate hypergeometric law.
 Usage:
   python3 advlb4.py check        cross-check against advlb.lb (brute force) for D1+D2 <= 6
   python3 advlb4.py [DMAX]       worst E[LB]/(D1+D2) for every D2 <= D1 < 3 D2 with D2 <= DMAX
+  python3 advlb4.py W DMAX       W(D1,D2) = worst case over configurations and fixed outsider values z
+                                 of E[LB*]/(D1+D2), for every open pair D2 <= D1 < t(D2), D2 <= DMAX
 """
 import sys
 from fractions import Fraction
@@ -78,6 +80,32 @@ def worst(D1, D2):
     return min((ELB(D1, D2, c) / (D1 + D2), c) for c in configs(D1, D2))
 
 
+def LBstar(D1, D2, Lx, Ly, zL, zR):
+    """LB* of docs/proofs.md 4.1 with outsider statistics fixed to (zL, zR)."""
+    def admissible(lx, ly, z):
+        top = max(lx, ly, z)
+        out = []
+        if lx == top: out.append(('x', D1))
+        if ly == top: out.append(('y', D2))
+        if z == top: out.append(('o', z))
+        return out
+    return min(a[1] + (0 if a[0] == b[0] != 'o' else b[1])
+               for a in admissible(Lx, Ly, zL) for b in admissible(D1 - Lx, D2 - Ly, zR))
+
+
+def worst_lbstar(D1, D2):
+    """W(D1,D2) = min over configurations and fixed z of E[LB*]/(D1+D2) (right side of Conjecture B)."""
+    best = None
+    for c in configs(D1, D2):
+        P = law(D1, D2, *c)
+        for zL in range(D2 + 1):
+            for zR in range(D2 + 1):
+                v = sum(p * LBstar(D1, D2, lx, ly, zL, zR) for (lx, ly), p in P.items()) / (D1 + D2)
+                if best is None or v < best[0]:
+                    best = (v, c, zL, zR)
+    return best
+
+
 if __name__ == '__main__':
     if len(sys.argv) > 1 and sys.argv[1] == 'check':
         import advlb
@@ -92,6 +120,19 @@ if __name__ == '__main__':
                     n += 1
         print(f'advlb4 agrees exactly with the brute force of advlb.py on {n} configurations')
         sys.exit()
+    if len(sys.argv) > 1 and sys.argv[1] == 'W':
+        DMAX = int(sys.argv[2])
+        lo = None
+        for D2 in range(1, DMAX + 1):
+            D1 = D2
+            while worst(D1, D2)[0] < Fraction(3, 4):          # D1 < t(D2)
+                v, c, zl, zr = worst_lbstar(D1, D2)
+                print(f'W({D1},{D2}) = {v} = {float(v):.5f}   worst configuration {c}, z = {(zl, zr)}', flush=True)
+                if (D1, D2) != (1, 1) and (lo is None or v < lo[0]):
+                    lo = (v, (D1, D2))
+                D1 += 1
+        print(f'minimum of W over open pairs other than (1,1), D2 <= {DMAX}: {lo[0]} at {lo[1]}')
+        sys.exit()
     DMAX = int(sys.argv[1]) if len(sys.argv) > 1 else 8
     for D2 in range(1, DMAX + 1):
         proven, below = [], []
@@ -102,3 +143,4 @@ if __name__ == '__main__':
         print(f'D2={D2}: LB proves 3/4 for D1 in {[d for d, _ in proven]}   (D1 >= {3 * D2} is trivial)')
         print(f'      below 3/4: {fmt(below)}')
         print(f'      proven   : {fmt(proven)}', flush=True)
+
