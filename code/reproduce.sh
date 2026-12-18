@@ -59,7 +59,7 @@ case "${1:-small}" in
     echo "== E1: E[LB*] on every 5-vertex class"
     nauty-geng -q 5 | nauty-directg -q -T | ./lbsweep list
     echo "== E2: fewest changed views for n = 3, 4, 5"
-    for n in 3 4 5; do python3 minpatch.py $n | head -n 3; done
+    for n in 3 4 5; do python3 minpatch.py $n > minpatch$n.log; head -n 3 minpatch$n.log; done
     echo "== E3: deterministic completing M at lambda = 3/4 (feasible at n=3, not at n=4)"
     python3 m2mip.py 3 0.75; python3 m2mip.py 4 0.75
     echo "== E4: in-degrees plus who voted for whom beats 2/3 at n=4"

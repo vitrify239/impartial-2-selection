@@ -129,7 +129,7 @@ $$\min\Bigl(\tfrac{12}{13}\cdot\tfrac23+\tfrac1{13},\ \tfrac{12}{13}\cdot\tfrac3
 
 1. **Prove Conjecture A.** The open part is the balanced range $D_2\le D_1<t(D_2)$, including all $(d,d)$ with $d\ge 2$, outside the separated case. The proposed correlation lemma is false, and the bound $LB^*$ fails at $(2,2)$ ([`docs/proofs.md`](docs/proofs.md#41-balanced-cases-conjecture-b-is-false)). Two sub‑problems would settle it: Conjecture B′, a statement about $LB^*$ that holds on every graph tested ([§4.2](docs/proofs.md#42-repairing-conjecture-b)), and a separate argument for $(2,2)$ that uses the extraction rule's tie‑breaking. A proof makes the $9/13$ rule unconditional and gives the first improvement over $2/3$.
 2. **Is $3/4$ achievable for every $n$?** Verified for $3\le n\le 6$.
-3. **Exact 2‑selection for $n\ge 6$.**
+3. **Exact 2‑selection for $n\ge 6$.** BFK's bound is $3/4$ for every $n\ge 5$, and it is attained at $n=5$. At $n=6$ the LP has about 3 million rows and has not been solved yet (see `solverows.py` in [`docs/code.md`](docs/code.md)).
 
 ## Reproducing
 
