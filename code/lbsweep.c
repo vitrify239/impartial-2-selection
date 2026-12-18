@@ -10,7 +10,7 @@
    max_pairs E[LB*]/(D1+D2), the same for bidir, and the number of non-star classes with
    max_pairs E[LB*] < 3/4 (D1+D2). With "list", it also prints those classes.
    With "open", it skips every class whose (D1, D2) is (1,1), (2,2), or proven by Theorem 4
-   (D1 >= t(D2), docs/proofs.md); this is the range of the candidate statement C1.
+   (D1 >= t(D2), docs/proofs.md): the open range of Conjecture A, minus (2,2).
    N <= 8. Integer arithmetic only; ratios are compared exactly by cross-multiplication. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
       }
     }
   }
-  printf("n=%d classes %s: %ld\n", N, open ? "in the open range of C1" : "with an arc", classes);
+  printf("n=%d classes %s: %ld\n", N, open ? "open, not (2,2)" : "with an arc", classes);
   printf("(D1,D2)  classes  min max_pairs E[LB*]/(D1+D2)  min bidir ratio  non-star classes with E[LB*] < 3/4\n");
   for (int i = 1; i < MD; i++) for (int j = 1; j <= i; j++) if (cnt[i][j])
     printf("(%d,%d)  %8ld  %.4f (%ld/%ld)  %.4f  %ld\n", i, j, cnt[i][j], (double)bnum[i][j] / bden[i][j], bnum[i][j], bden[i][j],
