@@ -1,6 +1,6 @@
 # Errata
 
-Corrections to commit `b462e40`, made after an external review (December 2026). Every error below was confirmed by rerunning the review's scripts. Most were also confirmed with this repository's own code (the "Repo check" column). All verdicts use exact integer or rational arithmetic.
+Corrections to commit `b462e40`, made after an external review (December 2026). Every error below was confirmed by rerunning the review's scripts. Most were also confirmed with this repository's own code (the "Repo check" column). All verdicts use exact integer or rational arithmetic. Every statement attributed to BFK was later checked against the published paper (ACM TEAC 5(4), Article 21, 2017).
 
 | # | What was claimed | What is true | Repo check |
 |---|---|---|---|
@@ -17,10 +17,15 @@ Corrections to commit `b462e40`, made after an external review (December 2026). 
 
 ## What these corrections cost
 
-- **Lost:** the claimed reduction of Conjecture A's balanced case to a single lemma. This was the only stated route to an unconditional $9/13$ result. The balanced case is now open with no proposed route.
+- **Lost:** the claimed reduction of Conjecture A's balanced case to a single lemma. This was the only stated route to an unconditional $9/13$ result. The balanced case remains open. A weaker statement, Conjecture B′, is now proposed with its refutation attempts ([proofs.md §4.2](proofs.md#42-repairing-conjecture-b)); it is not proven, and nothing relies on it.
 - **Lost:** "To beat $2/3$, a mechanism must know whom its voters also voted for" (E4), and "$3/4$ is not a local patch of bidir" and its corollary that a general construction must coordinate globally (E2). These had no support beyond E2 and E4.
 - **Unaffected:** items 1, 2 and 5 of the README summary, Conjecture A itself (no counterexample is known), the conditional $9/13$ rule, Theorem 3 (unit case), Theorem 7, and the $n=6$ certificate.
-- **Gained:** Theorem 4 now covers more pairs (E5).
+- **Gained:** Theorem 4 now covers more pairs (E5). Proposition 8 and Corollary 9 (proofs.md §4.2) prove Conjecture A on separated graphs with $D_2\le 12$; this is new, not a correction.
+
+## Support strengthened
+
+- **Exactly‑2 optima** (README summary item 2). The values $5/7$ at $n=4$ and $3/4$ at $n=5$ were marked "Proven (LP)", but rested on floating‑point LP solves; the $n=5$ solve returns $0.7499999999999998$. They are now certified exactly: `code/exact2cert.py` stores explicit rational mechanisms ([`data/exact2_n4.txt`](../data/exact2_n4.txt), [`data/exact2_n5.txt`](../data/exact2_n5.txt)) and checks them exactly. BFK's Theorem 6.3 gives the matching upper bounds.
+- **Statements about BFK.** Checked against the paper. One clarification was added: BFK's Table 1 lists $[7/12,\,2/3]$ for exact 2‑selection, but by their Theorem 6.3 the $2/3$ is the $n=3$ bound. The bound is $5/7$ at $n=4$ and $3/4$ for $n\ge 5$, and both are attained (item 2).
 
 ## The counterexample to Conjecture B
 

@@ -10,6 +10,7 @@ Run everything from `code/`. Run `make` first to build the C tools. Generated fi
 | `viewtab.py` | `python3 viewtab.py N` | Writes `view{N}.bin`, which maps each view code to its canonical id, and `vrep{N}.bin`, the representatives. Needed for $N=5,6$. About 4 minutes at $N=6$. |
 | `enum.c` → `enum` | `./enum N` | Enumerates all $2^{N(N-1)}$ digraphs. Writes `rows{N}c.bin`: one deduplicated constraint row per isomorphism class (view ids, in‑degrees, a representative graph). About 4 minutes at $N=6$. |
 | `solverows.py` | `python3 solverows.py N [atmost\|exact] [ipm\|simplex]` | Solves the full LP from `rows{N}c.bin`. At $N=6$ this needs about 10 minutes of interior point. |
+| `exact2cert.py` | `python3 exact2cert.py N`, `python3 exact2cert.py verify N` | Exact certificates for the exactly‑2 optima at $N=4,5$. It rebuilds the simplex vertex from its basis in rational arithmetic and writes `data/exact2_nN.txt`. `verify` rechecks the stored file without any solver: budgets exactly 2, $0\le p\le 1$, and the minimum ratio ($5/7$ at $N=4$, $3/4$ at $N=5$). |
 | `canon.py` | `python3 canon.py N` | Finds a $3/4$ mechanism that minimizes total probability, and prints it. |
 
 ## The bidirectional permutation mechanism

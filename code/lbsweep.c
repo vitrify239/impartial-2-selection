@@ -8,11 +8,12 @@
      S_V    = sum over orders of V (bidir's selected in-degree)
    and asserts V >= LB* on every order. Per (D1, D2) it prints:
      - the minimum over classes of max_pairs E[LB*]/(D1+D2), and of bidir's ratio;
-     - #E[LB*]<3/4 : non-star classes with max_pairs E[LB*] < 3/4 (D1+D2)  (Conjecture B' fails);
+     - #E[LB*]<3/4 : non-star classes with max_pairs E[LB*] < 3/4 (D1+D2)  (Conjecture B' fails,
+                     except at (D1,D2) = (2,2), which B' excludes);
      - #B-fails    : classes where every valid pair has E[LB*] < min_z E[LB*(L_x,L_y,z)]  (Conjecture B fails);
      - #BW-fails   : classes with max_pairs E[LB*] < W(D1,D2) (D1+D2), W = worst case over local
                      configurations of the right-hand side (advlb4.py W)        (variant B_W fails).
-   "list" prints the classes where B' fails, "listw" those where B_W fails.
+   "list" prints the classes counted in #E[LB*]<3/4, "listw" those where B_W fails.
    "open" skips every class whose (D1, D2) is (1,1), (2,2), or proven by Theorem 4 (D1 >= t(D2)).
    N <= 8. Integer arithmetic only; ratios are compared exactly by cross-multiplication. */
 #include <stdio.h>

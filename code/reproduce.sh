@@ -14,6 +14,8 @@ case "${1:-small}" in
     python3 viewtab.py 5 >/dev/null && ./enum 5 2>/dev/null
     python3 solverows.py 5 atmost | grep RESULT
     python3 solverows.py 5 exact  | grep RESULT
+    echo "== exact certificates for the exactly-2 optima (5/7 at n=4, 3/4 at n=5)"
+    python3 exact2cert.py verify 4; python3 exact2cert.py verify 5
     echo "== bidir below 3/4 on n=5 graphs (expect only the 2-leaf star)"
     ./evalb 5 0.75
     echo "== in-degree-only mechanisms: LP value and dual certificate (expect 2/3)"

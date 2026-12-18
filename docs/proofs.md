@@ -182,7 +182,7 @@ $$\mathbb E[V]\ \ge\ \mathbb E\bigl[LB^*(L_x,L_y,Z_L,Z_R)\bigr]=\sum_{z}\Pr[Z=z]
 
 The last term is at least $W(D_1,D_2)(D_1+D_2)$ by definition. $\square$
 
-> **Corollary 9.** Conjecture A holds for every graph that has a top pair satisfying (a) and (b), provided $D_2\le 12$ or $D_1\ge 3D_2$. In words, $G$ is the disjoint union of a graph $H$ with in‑degrees at most $D_2$ and a part in which only $x$ and $y$ receive votes.
+> **Corollary 9.** Conjecture A holds for every graph that has a top pair satisfying (a) and (b), provided $D_2\le 12$ or $D_1\ge 3D_2$. In words, $G$ is the disjoint union of a graph $H$ with in‑degrees at most $D_2$ and a part in which only $x$ and $y$ receive votes and $x$, $y$ cast none.
 
 *Proof.* If $D_1\ge t(D_2)$ or $D_1\ge 3D_2$, this is Theorem 4. If $D_2\le D_1<t(D_2)$ and $(D_1,D_2)\ne(1,1)$, then $W\ge 3/4$ by the computation above. If $(D_1,D_2)=(1,1)$, every in‑degree is at most 1 and Theorem 3 applies. (For $(1,1)$, the 2‑leaf star satisfies (a) and (b) and is the exception.) $\square$
 
@@ -269,3 +269,5 @@ with $0\le f\le 1$. Add "$=2$" for exact mechanisms.
 **Enumeration.** Views are canonicalized by brute force over the $(n-1)!$ relabelings (`viewtab.py`). All $2^{n(n-1)}$ graphs are enumerated in C (`enum.c`), and duplicate constraint rows are removed by hashing.
 
 **The $n=6$ certificate.** `data/patched_mechanism_n6_x720.npy` stores integers $k_v$ with $p_v=k_v/720$; bidir's probabilities also have denominator 720. `verify_x720.py` checks both constraints on the stored integers, in exact integer arithmetic on all classes, with no rounding or substitution. *Correction:* an earlier version said this of the float64 file `patched_mechanism_n6.npy`. That file holds the same mechanism only up to rounding: 330 entries are not the double nearest to $k_v/720$. `verify.py` checks a transformed version of it (see [code.md](code.md)).
+
+**The exactly‑2 certificates ($n=4,5$).** When every budget equals exactly 2, BFK Lemma 2.1 (with $m=2$) gives a distribution over sets of size exactly 2. `code/exact2cert.py` solves the exactly‑2 LP with simplex and rebuilds the final vertex exactly. Nonbasic variables are fixed at their bounds, and nonbasic rows hold with equality. The remaining square system is then solved by rational Gaussian elimination. The resulting mechanisms are stored as fractions in `data/exact2_n4.txt` and `data/exact2_n5.txt`. `exact2cert.py verify N` rechecks a stored file without any solver, over every class: $0\le p\le 1$, every budget exactly 2, and the minimum ratio, which is exactly $5/7$ at $n=4$ and exactly $3/4$ at $n=5$. BFK's Theorem 6.3 bounds every exact mechanism by $5/7$ at $n=4$ and by $3/4$ for $n\ge 5$. So both optima are proven. The $n=5$ vertex is degenerate, and its common denominator has 93 digits.

@@ -4,14 +4,14 @@ Computational and theoretical results on a question left open by
 [Bjelde, Fischer & Klimm (2017)](https://doi.org/10.1145/3107922):
 
 > How well can a randomized, impartial mechanism select up to two agents?
-> The best known mechanism guarantees $2/3$, and no mechanism can beat $3/4$.
+> The best known mechanism guarantees $2/3$, and for $n\ge 3$ no mechanism can beat $3/4$.
 
 **Main findings**
 
 | | Result | Status |
 |---|---|---|
 | 1 | The optimum is **exactly 3/4** for $n = 4, 5, 6$ agents. | Proven (computer‑certified) |
-| 2 | The optimum for *exactly* two selections is $5/7$ at $n=4$ and $3/4$ at $n=5$. Both of BFK's upper bounds are tight. | Proven (LP) |
+| 2 | The optimum for *exactly* two selections is $5/7$ at $n=4$ and $3/4$ at $n=5$. Both of BFK's upper bounds are tight. | Proven (exact certificates) |
 | 3 | *Conjecture A:* the known $2/3$ mechanism is $3/4$‑optimal on every graph except one, the 2‑leaf star. | Open. Proven in some cases (§2); checked exhaustively for $n\le 6$ |
 | 4 | A simple mechanism that is $\tfrac{9}{13}\approx 0.692 > \tfrac23$‑optimal for **all** $n$. | Conditional on 3 |
 | 5 | Mechanisms that only look at in‑degrees can never beat $2/3$. | Proven |
@@ -32,8 +32,9 @@ where $\delta_i$ is $i$'s in‑degree and $\delta_{(1)}\ge\delta_{(2)}$ are the 
 **Prior work** ([Bjelde, Fischer, Klimm, *ACM TEAC* 2017](https://doi.org/10.1145/3107922)):
 - No impartial mechanism is better than $3/4$‑optimal, for any $n\ge 3$. (For $n=2$, selecting both agents is $1$‑optimal.)
 - For $n=3$, $3/4$ is achievable with up to two selections, but only $2/3$ with exactly two.
+- For *exactly* two selections, Theorem 6.3 bounds $\alpha$ by $2/3$ at $n=3$, $5/7$ at $n=4$ and $3/4$ for $n\ge 5$; the 2‑partition mechanism guarantees $7/12$ for every $n$. (BFK's Table 1 gives $[7/12,\,2/3]$ for exact 2‑selection; by Theorem 6.3 its $2/3$ is the $n=3$ bound. Result 2 above shows the larger bounds are attained at $n=4,5$.)
 - For general $n$, the best known mechanism is the randomized bidirectional permutation mechanism (**bidir**). It is $2/3$‑optimal, and tight on the 2‑leaf star.
-- The 2025 follow‑up on [selection with predictions](https://arxiv.org/abs/2510.19002) still lists $[2/3,\,3/4]$ as open.
+- The 2025 follow‑up on [selection with predictions](https://arxiv.org/abs/2510.19002) still shows $2/3$ (bidir) as the best known guarantee and $3/4$ as the impossibility bound for $k=2$ (its Figure 1).
 
 ---
 
@@ -46,7 +47,7 @@ For a fixed $n$, the best mechanism solves a linear program. Averaging over rela
 | 3 | 10 | 16 | $3/4$ | $2/3$ | $3/4$, $2/3$ (tight, known) |
 | 4 | 104 | 218 | $\mathbf{3/4}$ | $\mathbf{5/7}$ | $3/4$, $5/7$ |
 | 5 | 3,044 | 9,608 | $\mathbf{3/4}$ | $\mathbf{3/4}$ | $3/4$, $3/4$ |
-| 6 | 291,968 | 1,540,944 | $\mathbf{3/4}$ | — | $3/4$ |
+| 6 | 291,968 | 1,540,944 | $\mathbf{3/4}$ | open | $3/4$, $3/4$ |
 
 - **The $n=6$ certificate is exact.** The file [`data/patched_mechanism_n6_x720.npy`](data/patched_mechanism_n6_x720.npy) stores an explicit mechanism as integers $k_v$, with $p_v=k_v/720$.
   - Compared with bidir, it sets every view in which the agent has in‑degree 0 to 0. That affects 302 views where bidir is positive. It also changes 41 other views.
@@ -54,6 +55,7 @@ For a fixed $n$, the best mechanism solves a linear program. Averaging over rela
   - The expected number selected is at most 2, so by BFK Lemma 2.1 it is a distribution over sets of size at most 2.
   - Every graph has ratio at least $3/4$; the minimum is exactly $3/4$.
   - The original float64 file [`data/patched_mechanism_n6.npy`](data/patched_mechanism_n6.npy) is the same mechanism up to rounding: every entry is within $2\times10^{-15}$ of $k_v/720$.
+- **The exactly‑2 optima are exact too.** [`code/exact2cert.py`](code/exact2cert.py) rebuilds the simplex solution of the exactly‑2 LP in rational arithmetic and checks it on every class. The results are stored in [`data/exact2_n4.txt`](data/exact2_n4.txt) and [`data/exact2_n5.txt`](data/exact2_n5.txt). Every budget is exactly 2, and the minimum ratio is exactly $5/7$ at $n=4$ and $3/4$ at $n=5$. These match BFK's Theorem 6.3 upper bounds, and by BFK Lemma 2.1 the marginals come from a distribution over sets of size exactly 2.
 - **The optimum can only fall as $n$ grows.** Adding an ignored isolated agent turns an $(n+1)$‑agent mechanism into an $n$‑agent one. So the up‑to‑2 optimum is non‑increasing in $n$, and $3/4$ is attained for all $3\le n\le 6$.
 
 ## 2. bidir has a single weak spot
@@ -89,7 +91,7 @@ Minimum ratio at $n=6$ by top in‑degrees $(D_1,D_2)$:
 - **Key inequality.** Write $V$ for the in‑degree of the selected set. On every order, $V\ \ge\ M_L+M_R$. Also, $f=r$ forces $\delta_f=\Delta$, the maximum in‑degree.
 - **Unit case.** If every in‑degree is at most 1, Conjecture A holds.
 - **Unbalanced case.** Conjecture A holds if $D_1\ge 3D_2$, or if $D_2\le 12$ and $D_1\ge t(D_2)$, where $t(1),\dots,t(6)=2,4,6,8,9,11$. The full table, up to $t(12)=21$, is in [`docs/proofs.md`](docs/proofs.md#4-local-stealer-bounds). The proof is a local worst‑case bound, computed exactly for every local configuration.
-- **Separated case.** Conjecture A holds for every graph that splits into two parts, provided $D_2\le 12$ or $D_1\ge 3D_2$. In the first part only the top two agents receive votes, and their voters vote for no one else. The second part is any graph with in‑degrees at most $D_2$ (Corollary 9 in [`docs/proofs.md`](docs/proofs.md#42-repairing-conjecture-b)). In this case the two parts' orders are independent, so the local bound can be taken at its worst fixed outside value, and that worst value is at least $3/4$ for every open pair with $D_2\le 12$ except $(1,1)$, computed exactly.
+- **Separated case.** Conjecture A holds for every graph that splits into two parts, provided $D_2\le 12$ or $D_1\ge 3D_2$. In the first part only the top two agents receive votes, they cast none, and their voters vote for no one else. The second part is any graph with in‑degrees at most $D_2$ (Corollary 9 in [`docs/proofs.md`](docs/proofs.md#42-repairing-conjecture-b)). In this case the two parts' orders are independent, so the local bound can be taken at its worst fixed outside value, and that worst value is at least $3/4$ for every open pair with $D_2\le 12$ except $(1,1)$, computed exactly.
 - **Balanced case in general: open.** An earlier version proposed reducing this case to a single *correlation lemma* (Conjecture B). **Conjecture B is false.** The smallest counterexample has $n=5$ and arcs $3\to0,\ 4\to0,\ 3\to1,\ 4\to1,\ 4\to2$ ([`docs/proofs.md`](docs/proofs.md#41-balanced-cases-conjecture-b-is-false)). On that graph and one other 5‑vertex graph, the bound $LB^*$ itself is below $3/4$, although bidir is above it. So no argument through $LB^*$ can settle the case $(2,2)$. Two natural repairs are also false (§4.2 of the proofs). A weaker statement, Conjecture B′, survives every test so far, but it is not proven and nothing here relies on it.
 
 ## 3. A rule above $2/3$ for all $n$ (conditional)
@@ -131,7 +133,7 @@ $$\min\Bigl(\tfrac{12}{13}\cdot\tfrac23+\tfrac1{13},\ \tfrac{12}{13}\cdot\tfrac3
 
 ## Reproducing
 
-Requires Python ≥ 3.10, a C compiler, and optionally `nauty` (`apt install nauty`) for the 7‑vertex sweep.
+Requires Python ≥ 3.10 and a C compiler. `nauty` (`apt install nauty`) is needed for the $LB^*$ sweep in `n6`, for `errata`, and for the 7‑vertex sweep.
 
 ```bash
 pip install -r requirements.txt
@@ -157,9 +159,9 @@ cd code
 ./reproduce.sh errata
 ```
 
-- `small` covers $n\le 5$: optima, the bidir check, and the degree‑only barrier. It takes seconds.
+- `small` covers $n\le 5$: optima, the exact exactly‑2 certificates, the bidir check, and the degree‑only barrier. It takes about a minute.
 - `n6` enumerates all 6‑vertex classes, checks bidir, and builds and verifies the $3/4$ and $9/13$ certificates exactly. It takes about 15 minutes.
-- `local` runs the local bounds: Theorem 4's bound $LB$, and the right‑hand side of the refuted Conjecture B.
+- `local` runs the local bounds: Theorem 4's bound $LB$, the right‑hand side of the refuted Conjecture B, the table of $W$ behind Corollary 9, and the check of Proposition 8. It takes about 15 minutes.
 - `errata` runs the checks behind [`docs/errata.md`](docs/errata.md): the Conjecture B counterexamples, minimal patches, the padding equality, and the in‑degree‑only optima. It takes about 10 minutes.
 
 The 7‑vertex sweep:
