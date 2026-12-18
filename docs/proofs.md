@@ -150,6 +150,78 @@ These values do **not** grow monotonically with degree: $(4,3)$ gives $0.7833$ b
 
 **Where correlation comes from.** Correlation needs shared vertices: outsiders that are in‑neighbours of $x$ or $y$, or that share in‑neighbours with them, as in the counterexample. The exhaustive checks of *bidir* cover all graphs with at most 6 non‑isolated agents, and 7 non‑isolated agents with at most 12 arcs. They are checks of Conjecture A, not of any bound.
 
+### 4.2 Repairing Conjecture B
+
+This section records what survives of Conjecture B, and the repairs that do not. The balanced range $D_2\le D_1<t(D_2)$ remains open.
+
+**The right‑hand side as one number.** Let
+
+$$W(D_1,D_2)\ :=\ \frac{1}{D_1+D_2}\ \min_{\text{configurations}}\ \min_{z_L,z_R\in\lbrace 0,\dots,D_2\rbrace}\ \mathbb E\bigl[LB^{*}(L_x,L_y,z_L,z_R)\bigr],$$
+
+the worst case of Conjecture B's right‑hand side. `python3 code/advlb4.py W 12` computes it exactly for every open pair with $D_2\le 12$ (63 pairs, about 3 minutes). In every case the worst configuration is $(0,0,D_2)$: no arc between $x$ and $y$, and every in‑neighbour of $y$ shared with $x$. Over all 63 pairs,
+
+$$W(D_1,D_2)\ \ge\ \tfrac34\qquad\text{except } W(1,1)=\tfrac23,$$
+
+with equality only at $(2,2)$. Some values: $W(3,2)=19/25$, $W(3,3)=23/30$, $W(4,3)=47/60$, $W(5,3)=263/336$, $W(4,4)=4/5$, $W(d,d)\ge 4/5$ for $4\le d\le 12$. The smallest value with $D_2\ge 9$ is $W(15,9)=667/816\approx 0.817$.
+
+**What is proven: no correlation, no problem.**
+
+> **Proposition 8.** Let $x,y$ be a top pair with $D_2\ge 1$. Suppose that
+> (a) every in‑neighbour of $x$ or $y$ has in‑degree $0$, and
+> (b) no agent of $A=\lbrace x,y\rbrace\cup N^-(x)\cup N^-(y)$ votes for an agent outside $A$.
+> Then $(Z_L,Z_R)$ is independent of $(L_x,L_y)$, Conjecture B holds for $(x,y)$, and $\mathbb E[V]\ge W(D_1,D_2)\,(D_1+D_2)$.
+
+*Proof.* By (a), $x$ and $y$ vote for nobody in $A$: a vote for the other, or for one of their in‑neighbours, would give an in‑neighbour of $x$ or $y$ positive in‑degree. By (a) no agent outside $A$ votes into $A$, and by (b) no agent of $A$ votes out of it. So $G$ is the disjoint union of $G[A]$ and $H=G-A$, and every arc of $G[A]$ points to $x$ or $y$.
+- $(L_x,L_y)$ depends only on the relative order of $A$ in $\pi$.
+- Every outsider in $A$ has $L_z=R_z=0$. Every outsider $z\notin A$ has all its in‑neighbours in $H$, so $L_z$ and $R_z$ depend only on the relative order of $H$.
+- For a uniform $\pi$, the relative orders of $A$ and of $V\setminus A$ are independent.
+
+Hence $(Z_L,Z_R)$ is independent of $(L_x,L_y)$. It takes values in $\lbrace 0,\dots,D_2\rbrace^2$, because $L_z\le\delta_z\le D_2$. Conditioning on $(Z_L,Z_R)$,
+
+$$\mathbb E[V]\ \ge\ \mathbb E\bigl[LB^*(L_x,L_y,Z_L,Z_R)\bigr]=\sum_{z}\Pr[Z=z]\,\mathbb E\bigl[LB^*(L_x,L_y,z)\bigr]\ \ge\ \min_{z}\mathbb E\bigl[LB^*(L_x,L_y,z)\bigr].$$
+
+The last term is at least $W(D_1,D_2)(D_1+D_2)$ by definition. $\square$
+
+> **Corollary 9.** Conjecture A holds for every graph that has a top pair satisfying (a) and (b), provided $D_2\le 12$ or $D_1\ge 3D_2$. In words, $G$ is the disjoint union of a graph $H$ with in‑degrees at most $D_2$ and a part in which only $x$ and $y$ receive votes.
+
+*Proof.* If $D_1\ge t(D_2)$ or $D_1\ge 3D_2$, this is Theorem 4. If $D_2\le D_1<t(D_2)$ and $(D_1,D_2)\ne(1,1)$, then $W\ge 3/4$ by the computation above. If $(D_1,D_2)=(1,1)$, every in‑degree is at most 1 and Theorem 3 applies. (For $(1,1)$, the 2‑leaf star satisfies (a) and (b) and is the exception.) $\square$
+
+`python3 code/conjB_check.py indep 5` checks Proposition 8 on every valid pair meeting (a) and (b) with $n\le 5$ (99 pairs; no failure of Conjecture B). Corollary 9 is narrow. It is the case in which the counterexamples to Conjecture B cannot occur, because their failure comes from outsiders that share voters with $x$ and $y$.
+
+**Repairs that fail.** Each of these was tested before being stated, and each is refuted exactly.
+
+| candidate | statement | refuted by |
+|---|---|---|
+| B restricted to larger degrees | Conjecture B for $D_1+D_2\ge 5$ | $n=5$: five classes with $(3,2)$ and two with $(4,2)$ (§4.1) |
+| $B_W$ | some valid pair has $\mathbb E[LB^*]\ge W(D_1,D_2)(D_1+D_2)$, for $(D_1,D_2)\ne(1,1)$ | see below |
+
+$B_W$ would have been enough, since $W\ge 3/4$. It fails because correlation can push $\mathbb E[LB^*]$ slightly below its value at every fixed $z$, even in the worst configuration. Witnesses (exact; `code/lbsweep.c` with option `listw`, rechecked by `code/conjB_check.py`):
+- outside $(2,2)$, smallest: $n=6$, arcs $0\to2,\ 0\to3,\ 0\to4,\ 5\to0,\ 1\to3,\ 1\to4,\ 1\to5,\ 2\to4,\ 5\to3,\ 5\to4$, with $(D_1,D_2)=(4,3)$. Here $\mathbb E[LB^*]/(D_1+D_2)=1973/2520$, below $W(4,3)=47/60=1974/2520$. bidir gets $0.844$.
+- $n=7$, $(4,3)$: arcs $0\to5,\ 0\to6,\ 1\to5,\ 1\to6,\ 2\to5,\ 2\to6,\ 3\to6,\ 6\to4$, ratio $27600/35280\approx 0.78231$.
+- $n=7$, $(5,3)$: arcs $0\to4,\ 0\to5,\ 0\to6,\ 4\to1,\ 1\to6,\ 2\to5,\ 2\to6,\ 3\to6,\ 4\to5,\ 4\to6$, ratio $1127/1440\approx 0.78264$, below $W(5,3)\approx 0.78274$.
+
+Counts: at $n=6$, $B_W$ fails on 11 classes with $(2,2)$ and 2 with $(4,3)$. On 7 agents with no isolated agent and at most 10 arcs, it fails on 35 classes with $(2,2)$, 30 with $(4,3)$ and 1 with $(5,3)$. In each witness outside $(2,2)$, $\mathbb E[LB^*]$ is still well above $3/4$.
+
+**What remains: a conjecture, not a proof.** The weakest statement that would serve is
+
+> **Conjecture B′.** For every graph with $(D_1,D_2)\notin\lbrace(1,1),(2,2)\rbrace$, some valid top pair has $\mathbb E\bigl[LB^{*}(L_x,L_y,Z_L,Z_R)\bigr]\ \ge\ \tfrac34(D_1+D_2)$.
+
+B′ is not a reduction in the usual sense. It is a statement about the bound rather than about bidir, and on its range it is *stronger* than Conjecture A, since $\mathbb E[V]\ge\mathbb E[LB^*]$. With Theorems 3 and 4, B′ would leave only $(2,2)$, where $LB^*$ itself is not enough (§4.1). We do not rely on B′ anywhere.
+
+*Attempts to refute B′.* For each test, the value is $\min$ over graphs of $\max$ over valid pairs of $\mathbb E[LB^*]/(D_1+D_2)$, computed exactly over all $n!$ orders.
+
+| test | scope | lowest value, by $(D_1,D_2)$ | B′ |
+|---|---|---|---|
+| exhaustive | all graphs, $n\le 6$ (1,540,943 classes with an arc at $n=6$) | $(3,2)$: $0.76$; $(3,3)$: $0.7667$; $(4,2)$: $0.7778$; $(4,3)$: $0.78294$ | holds |
+| exhaustive | 7 agents, no isolated agent, at most 10 arcs (212,923 classes in the open range) | $(3,2)$: $0.7663$; $(3,3)$: $0.7667$; $(4,3)$: $0.78231$; $(5,3)$: $0.78264$ | holds |
+| annealing, every local configuration | $n=8$, $(3,2)$, $(3,3)$, $(4,3)$ | $(3,2)$: $0.76$; $(3,3)$: $0.76657$; $(4,3)$: $0.78253$ | holds |
+| annealing from the worst known graphs | $n=8$ and $n=9$, seeded with the $B_W$ witnesses above | $(4,3)$: $0.78231$ (no improvement); $(5,3)$: $0.78224$ ($n=8$) | holds |
+| annealing, worst configuration | $n=8$: $(4,4)$, $(5,4)$; $n=9$: $(3,2)$, $(3,3)$, $(4,3)$ | $n=8$: $(4,4)$: $0.7972$; $(5,4)$: $0.8017$. $n=9$: $(3,2)$: $0.7717$; $(3,3)$: $0.76667$; $(4,3)$: $0.78329$ | holds |
+
+The lowest values found are at or just below $W$, and never close to $3/4$: the largest shortfall below $W$ is about $0.001$, at $(4,3)$, against a margin $W-\tfrac34$ of $0.033$ there and $0.01$ at $(3,2)$. Two caveats. The shortfall at $(4,3)$ grew from $0.0004$ at $n=6$ to $0.001$ at $n=7$, and nothing here bounds its growth in $n$. And the annealer is a weak search: from random starts at $n=8$ it did not reach the $n=7$ minimum at $(4,3)$, which embeds in $n=8$. The tool is `code/lbanneal.c`.
+
+**$(2,2)$ needs tie‑breaking.** At $(2,2)$ bidir is tight, at exactly $3/4$, already at $n=4$: the arcs $2\to0,\ 3\to0,\ 2\to1,\ 3\to1,\ 2\to3,\ 3\to2$ give $\mathbb E[V]=3$. Several 5‑vertex graphs are tight too. $LB^*$ lets an outsider take a slot whenever it ties with $m_L$ (or $m_R$). Algorithm 2 resolves such ties in a specific way: a later agent replaces the current winner when it has at least as many earlier votes, not counting the winner's own. A proof for $(2,2)$ must use that rule, because on the tight graphs there is no slack to lose.
+
 ## 5. The 9/13 mechanism
 
 > **Lemma 5.** In any graph, at most two agents have the *star‑leaf* view.

@@ -89,7 +89,8 @@ Minimum ratio at $n=6$ by top in‑degrees $(D_1,D_2)$:
 - **Key inequality.** Write $V$ for the in‑degree of the selected set. On every order, $V\ \ge\ M_L+M_R$. Also, $f=r$ forces $\delta_f=\Delta$, the maximum in‑degree.
 - **Unit case.** If every in‑degree is at most 1, Conjecture A holds.
 - **Unbalanced case.** Conjecture A holds if $D_1\ge 3D_2$, or if $D_2\le 12$ and $D_1\ge t(D_2)$, where $t(1),\dots,t(6)=2,4,6,8,9,11$. The full table, up to $t(12)=21$, is in [`docs/proofs.md`](docs/proofs.md#4-local-stealer-bounds). The proof is a local worst‑case bound, computed exactly for every local configuration.
-- **Balanced case: open, with no known route.** An earlier version proposed reducing this case to a single *correlation lemma* (Conjecture B). **Conjecture B is false.** The smallest counterexample has $n=5$ and arcs $3\to0,\ 4\to0,\ 3\to1,\ 4\to1,\ 4\to2$ ([`docs/proofs.md`](docs/proofs.md#41-balanced-cases-conjecture-b-is-false)). On that graph and one other 5‑vertex graph, the bound $LB^*$ itself is below $3/4$, although bidir is above it. So no argument through $LB^*$ can settle the case $(2,2)$.
+- **Separated case.** Conjecture A holds for every graph that splits into two parts, provided $D_2\le 12$ or $D_1\ge 3D_2$. In the first part only the top two agents receive votes, and their voters vote for no one else. The second part is any graph with in‑degrees at most $D_2$ (Corollary 9 in [`docs/proofs.md`](docs/proofs.md#42-repairing-conjecture-b)). In this case the two parts' orders are independent, so the local bound can be taken at its worst fixed outside value, and that worst value is at least $3/4$ for every open pair with $D_2\le 12$ except $(1,1)$, computed exactly.
+- **Balanced case in general: open.** An earlier version proposed reducing this case to a single *correlation lemma* (Conjecture B). **Conjecture B is false.** The smallest counterexample has $n=5$ and arcs $3\to0,\ 4\to0,\ 3\to1,\ 4\to1,\ 4\to2$ ([`docs/proofs.md`](docs/proofs.md#41-balanced-cases-conjecture-b-is-false)). On that graph and one other 5‑vertex graph, the bound $LB^*$ itself is below $3/4$, although bidir is above it. So no argument through $LB^*$ can settle the case $(2,2)$. Two natural repairs are also false (§4.2 of the proofs). A weaker statement, Conjecture B′, survives every test so far, but it is not proven and nothing here relies on it.
 
 ## 3. A rule above $2/3$ for all $n$ (conditional)
 
@@ -124,7 +125,7 @@ $$\min\Bigl(\tfrac{12}{13}\cdot\tfrac23+\tfrac1{13},\ \tfrac{12}{13}\cdot\tfrac3
 
 ## Open problems
 
-1. **Prove Conjecture A.** The open part is the balanced range $D_2\le D_1<t(D_2)$, including all $(d,d)$ with $d\ge 2$. The proposed correlation lemma is false, and the bound $LB^*$ fails at $(2,2)$ ([`docs/proofs.md`](docs/proofs.md#41-balanced-cases-conjecture-b-is-false)). A proof makes the $9/13$ rule unconditional and gives the first improvement over $2/3$.
+1. **Prove Conjecture A.** The open part is the balanced range $D_2\le D_1<t(D_2)$, including all $(d,d)$ with $d\ge 2$, outside the separated case. The proposed correlation lemma is false, and the bound $LB^*$ fails at $(2,2)$ ([`docs/proofs.md`](docs/proofs.md#41-balanced-cases-conjecture-b-is-false)). Two sub‑problems would settle it: Conjecture B′, a statement about $LB^*$ that holds on every graph tested ([§4.2](docs/proofs.md#42-repairing-conjecture-b)), and a separate argument for $(2,2)$ that uses the extraction rule's tie‑breaking. A proof makes the $9/13$ rule unconditional and gives the first improvement over $2/3$.
 2. **Is $3/4$ achievable for every $n$?** Verified for $3\le n\le 6$.
 3. **Exact 2‑selection for $n\ge 6$.**
 

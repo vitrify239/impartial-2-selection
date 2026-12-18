@@ -2,7 +2,7 @@
 # Reproduce the main results. Run from this directory.
 #   ./reproduce.sh small   # n = 3..5: optima, bidir check, degree-only barrier  (~1 min)
 #   ./reproduce.sh n6      # n = 6: enumeration, bidir check, exact 3/4 and 9/13 certificates (~15 min)
-#   ./reproduce.sh local   # local bounds: Theorem 4 (LB) and the refuted Conjecture B's right-hand side (~10 min)
+#   ./reproduce.sh local   # local bounds: Theorem 4 (LB), the refuted Conjecture B's right-hand side, W and Proposition 8 (~15 min)
 #   ./reproduce.sh errata  # checks behind docs/errata.md (~10 min; needs nauty)
 set -euo pipefail
 make -s
@@ -44,8 +44,11 @@ case "${1:-small}" in
     python3 advlb2.py
     python3 advlb4.py check
     python3 advlb4.py 12
-    echo "== right-hand side of Conjecture B (FALSE; these values prove nothing about bidir)"
+    echo "== right-hand side of Conjecture B (FALSE; these values prove nothing about bidir in general)"
     python3 advlb3.py
+    echo "== section 4.2: W(D1,D2) for every open pair with D2 <= 12 (Corollary 9), and Proposition 8 checked"
+    python3 advlb4.py W 12 | tail -n 1
+    python3 conjB_check.py indep 5
     ;;
   errata)
     echo "== E1: Conjecture B counterexamples (n <= 5) and edge-minimality"

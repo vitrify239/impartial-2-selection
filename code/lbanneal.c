@@ -4,7 +4,10 @@
    in-neighbours, [y->x] = yx, [x->y] = xy. Every other arc may change, subject to each outsider
    keeping in-degree <= D2, so (D1, D2) stays fixed. The objective, max over valid pairs of
    E[LB*]/(D1+D2), is evaluated exactly over all N! orders (integers).
-   usage: ./lbanneal N D1 D2 yx xy k iters restarts seed        (N <= 8 fast, N = 9 slow) */
+   usage: ./lbanneal N D1 D2 yx xy k iters restarts seed        (N <= 8 fast, N = 9 slow)
+   Seeded: ./lbanneal N D1 D2 - - - iters restarts seed "u>v u>v ..."  starts every restart from the
+   given graph (on N vertices, isolated agents allowed). Its first top pair (x,y) keeps its in-arcs;
+   every other agent's in-arcs may change. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -21,7 +24,7 @@ static int lbstar(int D1, int D2, int Lx, int Ly, int ZL, int ZR) {
   for (int f = 0; f < 3; f++) if (a >> f & 1) for (int r = 0; r < 3; r++) if (b >> r & 1) {
     int v = (f == r && f < 2) ? vf[f] : vf[f] + vr[r]; if (v < best) best = v; }
   return best; }
-static int gD1, gD2; static double gbid; static int TD1, TD2;
+static int FX = 0, FY = 1; static int gD1, gD2; static double gbid; static int TD1, TD2;
 static double eval(const unsigned *inm) {
   int deg[MAXN], D1 = 0, D2 = 0;
   for (int v = 0; v < N; v++) { deg[v] = __builtin_popcount(inm[v]); if (deg[v] > D1) { D2 = D1; D1 = deg[v]; } else if (deg[v] > D2) D2 = deg[v]; }
@@ -45,8 +48,11 @@ static double eval(const unsigned *inm) {
 }
 static unsigned long long rs; static double rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (rs >> 11) * (1.0 / 9007199254740992.0); }
 int main(int argc, char **argv) {
-  /* usage: ./seedanneal N D1 D2 yx xy k iters restarts seed */
-  N = atoi(argv[1]); TD1 = atoi(argv[2]); TD2 = atoi(argv[3]); int yx = atoi(argv[4]), xy = atoi(argv[5]), k = atoi(argv[6]);
+  if (argc < 10) { fprintf(stderr, "usage: ./lbanneal N D1 D2 yx xy k iters restarts seed [\"u>v ...\"]\n"); return 1; }
+  N = atoi(argv[1]); TD1 = atoi(argv[2]); TD2 = atoi(argv[3]);
+  if (N < 3 || N > MAXN) { fprintf(stderr, "need 3 <= N <= %d\n", MAXN); return 1; }
+  int seeded = argc > 10, yx = seeded ? 0 : atoi(argv[4]), xy = seeded ? 0 : atoi(argv[5]), k = seeded ? 0 : atoi(argv[6]);
+  unsigned seed[MAXN] = {0};
   long iters = atol(argv[7]); int restarts = atoi(argv[8]); rs = 88172645463325252ull ^ (unsigned long long)atoll(argv[9]) * 2654435761ull;
   int a[MAXN]; for (int i = 0; i < N; i++) a[i] = i; gen(a, 0);
   unsigned X = 0, Y = 0; int nxt = 2;
@@ -54,15 +60,24 @@ int main(int argc, char **argv) {
   for (int i = 0; i < k; i++) { X |= 1u << nxt; Y |= 1u << nxt; nxt++; }
   for (int i = 0; i < TD1 - yx - k; i++) X |= 1u << nxt++;
   for (int i = 0; i < TD2 - xy - k; i++) Y |= 1u << nxt++;
-  if (nxt > N) { printf("N too small (need %d)\n", nxt); return 1; }
-  double rec = 9;
+  if (!seeded && nxt > N) { printf("N too small (need %d)\n", nxt); return 1; }
+  if (seeded) {
+    for (char *p = argv[10]; *p; ) { int u, v, c; if (sscanf(p, " %d>%d%n", &u, &v, &c) != 2) break; p += c;
+      if (u < 0 || v < 0 || u >= N || v >= N || u == v) { fprintf(stderr, "bad arc\n"); return 1; } seed[v] |= 1u << u; }
+    int d[MAXN]; for (int v = 0; v < N; v++) d[v] = __builtin_popcount(seed[v]);
+    FX = -1; for (int x = 0; x < N && FX < 0; x++) if (d[x] == TD1) for (int y = 0; y < N; y++) if (y != x && d[y] == TD2) { FX = x; FY = y; break; }
+    if (FX < 0 || eval(seed) > 1) { fprintf(stderr, "seed graph does not have (D1,D2)=(%d,%d)\n", TD1, TD2); return 1; }
+    printf("seed (x,y)=(%d,%d) value %.6f\n", FX, FY, eval(seed));
+  }
+  double rec = seeded ? eval(seed) : 9;
   for (int rr = 0; rr < restarts; rr++) {
     unsigned inm[MAXN] = {0}; inm[0] = X; inm[1] = Y;
     double dens = 0.05 + 0.3 * rnd();
-    for (int v = 2; v < N; v++) for (int u = 0; u < N; u++) if (u != v && rnd() < dens && __builtin_popcount(inm[v]) < TD2) inm[v] |= 1u << u;
+    if (seeded) memcpy(inm, seed, sizeof seed);
+    else for (int v = 2; v < N; v++) for (int u = 0; u < N; u++) if (u != v && rnd() < dens && __builtin_popcount(inm[v]) < TD2) inm[v] |= 1u << u;
     double cur = eval(inm), temp = 0.01;
     for (long it = 0; it < iters; it++) {
-      int u = (int)(rnd() * N), v = 2 + (int)(rnd() * (N - 2)); if (u == v) continue;
+      int u = (int)(rnd() * N), v = (int)(rnd() * N); if (u == v || v == FX || v == FY) continue;
       inm[v] ^= 1u << u;
       if (__builtin_popcount(inm[v]) > TD2) { inm[v] ^= 1u << u; continue; }
       double nv = eval(inm);
@@ -72,6 +87,7 @@ int main(int argc, char **argv) {
       temp *= 0.999; if (temp < 1e-5) temp = 0.01;
     }
   }
-  printf("FINAL (%d,%d) config (%d,%d,%d) N=%d: min E[LB*]/(D1+D2) = %.6f  (B' %s)\n", TD1, TD2, yx, xy, k, N, rec, rec < 0.75 ? "REFUTED" : "survives");
+  if (seeded) printf("FINAL (%d,%d) seeded N=%d: min E[LB*]/(D1+D2) = %.6f  (B' %s)\n", TD1, TD2, N, rec, rec < 0.75 ? "REFUTED" : "survives");
+  else printf("FINAL (%d,%d) config (%d,%d,%d) N=%d: min E[LB*]/(D1+D2) = %.6f  (B' %s)\n", TD1, TD2, yx, xy, k, N, rec, rec < 0.75 ? "REFUTED" : "survives");
   return 0;
 }
